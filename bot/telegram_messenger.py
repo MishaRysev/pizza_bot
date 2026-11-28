@@ -11,7 +11,7 @@ class TelegramMessenger(Messenger):
     def _call_api(self, method: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         url = f"{TELEGRAM_BASE_URL}/bot{TELEGRAM_TOKEN}/{method}"
         try:
-            response = requests.post(url, data=payload, timeout=60)
+            response = requests.post(url, json=payload, timeout=60)
             response.raise_for_status()
             return response.json()
         except requests.RequestException as exc:
@@ -23,7 +23,7 @@ class TelegramMessenger(Messenger):
     def send_message(self, chat_id: int, text: str, reply_markup: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         payload: Dict[str, Any] = {"chat_id": chat_id, "text": text}
         if reply_markup is not None:
-            payload["reply_markup"] = json.dumps(reply_markup)
+            payload["reply_markup"] = reply_markup
         return self._call_api("sendMessage", payload)
 
     def delete_message(self, chat_id: int, message_id: int) -> Dict[str, Any]:
@@ -35,6 +35,6 @@ class TelegramMessenger(Messenger):
     def get_updates(self, offset: int, timeout: int = 30, limit: int = 100, allowed_updates: Optional[List[str]] = None) -> List[Dict[str, Any]]:
         payload: Dict[str, Any] = {"offset": offset, "timeout": timeout, "limit": limit}
         if allowed_updates is not None:
-            payload["allowed_updates"] = json.dumps(allowed_updates)
+            payload["allowed_updates"] = allowed_updates
         response = self._call_api("getUpdates", payload)
         return response.get("result", []) if response.get("ok") else []
