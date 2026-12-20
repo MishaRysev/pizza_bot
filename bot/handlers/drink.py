@@ -34,7 +34,12 @@ class DrinkHandler(Handler):
 
         storage.save_order(user_id, drink=code, step="done")
         final_order = storage.get_order(user_id)
-        summary = f"{final_order['pizza']} {final_order['size']} {final_order['drink']}"
+
+        pizza = CATALOG["pizza"].get(final_order["pizza"], final_order["pizza"])
+        size = CATALOG["size"].get(final_order["size"], final_order["size"])
+        drink = CATALOG["drink"].get(final_order["drink"], final_order["drink"])
+        summary = f"{pizza}, {size}, {drink}"
+
         messenger.send_message(chat_id=chat_id, text=summary)
 
         storage.clear_order(user_id)
