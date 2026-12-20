@@ -3,6 +3,7 @@ name: Build and Push Docker Image
 on:
   push:
     branches: [ "master" ]
+  workflow_dispatch:
 
 jobs:
   build-and-push:
@@ -14,6 +15,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Lowercase owner for GHCR
+        id: owner
+        run: echo "name=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -27,4 +32,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/anastasiakazenn/pizza-bot:latest
+          tags: ghcr.io/${{ steps.owner.outputs.name }}/pizza-bot:latest
